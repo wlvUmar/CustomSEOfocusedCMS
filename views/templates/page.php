@@ -15,7 +15,8 @@ $applianceNameForSEO = $applianceName ?? '';
     // Render the CMS content; it emits .content-section, .info-grid, .info-card,
     // .process-step, .brands-list, .faq-item, etc.
     // The CSS below re-skins ALL of these so old class names still work fine.
-     $content = $page["content_$lang"] ?? $page['content_ru'] ?? $page['content_uz'] ?? '';
+    // No cross-language body fallback: a UZ URL must never render RU text under lang="uz".
+    $content = $page["content_$lang"] ?? '';
     $content = renderTemplate($content, $templateData);
     // Extract any <style> author put in content_ for full header/footer overrides
     $extractedFromContent = '';

@@ -12,10 +12,6 @@ class JsonLdBase {
         return $lang === 'ru' ? 'ru-RU' : 'uz-UZ';
     }
 
-    public static function unifiedOrganizationDescriptionRu() {
-        return 'Сервис скупки бытовой техники в Ташкенте: быстро оцениваем, честно предлагаем цену и выкупаем технику в удобное время. Принимаем разные категории техники, работаем аккуратно и прозрачно, отвечаем на вопросы и помогаем с вывозом при необходимости.';
-    }
-
     public static function cleanText($text) {
         $text = (string)($text !== null ? $text : '');
         $text = str_replace(array("\r\n", "\r", "\n"), ' ', $text);

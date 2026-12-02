@@ -339,7 +339,7 @@ class PageSeoComposer {
 
     public function getBreadcrumbData($page, $lang, $baseUrl, $seoSettings) {
         $breadcrumbs = [
-            ['name' => $seoSettings["site_name_$lang"] ?? 'Home', 'url' => $baseUrl . '/']
+            ['name' => $seoSettings["site_name_$lang"] ?? 'Home', 'url' => canonicalUrlForPage('home', $lang)]
         ];
 
         if (in_array($page['slug'], ['home', 'main'])) {

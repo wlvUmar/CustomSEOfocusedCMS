@@ -64,7 +64,7 @@ class ArticleBuilder {
             '@type' => 'BlogPosting',
             '@id' => $articleUrl . '#article',
             'headline' => $article["title_$lang"] ?? '',
-            'description' => $article["meta_description_$lang"] ?? $article["excerpt_$lang"] ?? '',
+            'description' => trim((string)($article["meta_description_$lang"] ?? '')) ?: trim((string)($article["excerpt_$lang"] ?? '')),
             'url' => $articleUrl,
             'datePublished' => $datePublished,
             'dateModified' => $dateModified,
@@ -108,7 +108,7 @@ class ArticleBuilder {
             '@id' => $articleUrl . '#webpage',
             'url' => $articleUrl,
             'name' => $article["title_$lang"] ?? '',
-            'description' => $article["meta_description_$lang"] ?? $article["excerpt_$lang"] ?? '',
+            'description' => trim((string)($article["meta_description_$lang"] ?? '')) ?: trim((string)($article["excerpt_$lang"] ?? '')),
             'isPartOf' => [
                 '@id' => $baseUrl . '#website'
             ],

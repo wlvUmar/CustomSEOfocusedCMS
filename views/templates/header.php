@@ -49,26 +49,15 @@ if (trim((string)($page["og_title_$lang"] ?? '')) === '') {
     $ogTitle = $metaTitle;
 }
 
-$faqSchema = '';
-if (!empty($faqs)) {
-    $faqSchema = generateFAQSchema($faqs, $lang, $canonicalUrl);
-}
 
 $applianceName = '';
-$productImages = []; 
+ 
 if (!empty($page["title_$lang"])) {
     $titleProcessed = replacePlaceholders($page["title_$lang"], $page, $seo);
     if (preg_match('/(?:продать|скупка|выкуп)\s+([а-яёa-z\s]+?)(?:\s+быстро|$)/ui', $titleProcessed, $matches)) {
         $applianceName = trim($matches[1]);
     }
     
-    $productImages[] = $ogImage;
-    
-    $pageModel = new Page();
-    $attachedMedia = $pageModel->getMedia($page['id']);
-    foreach ($attachedMedia as $m) {
-        $productImages[] = absoluteUrl('/uploads/' . $m['filename'], $baseUrl);
-    }
 }
 
 $pageServiceSchema = '';
@@ -120,7 +109,11 @@ $isAdmin = isset($_SESSION['user_id']) && !isBot();
     <meta name="description" content="<?= e($metaDescription) ?>">
     <?php endif; ?>
     
-    <meta name="robots" content="index, follow">
+    <?php
+    // A language version with neither a title nor body content is not indexable (hreflang already skips it).
+    $langHasContent = trim((string)($page["title_$lang"] ?? '')) !== '' || trim((string)($page["content_$lang"] ?? '')) !== '';
+    ?>
+    <meta name="robots" content="<?= $langHasContent ? 'index, follow' : 'noindex, follow' ?>">
     <meta name="author" content="<?= e($seo["site_name_$lang"]) ?>">
     
     <link rel="canonical" href="<?= e($canonicalUrl) ?>">

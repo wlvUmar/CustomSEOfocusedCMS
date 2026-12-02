@@ -47,6 +47,12 @@ class OrganizationBuilder {
         return $l;
     }
 
+    /** Organization description from the admin-managed seo_settings.org_description_{lang}. '' when empty (never fabricated). */
+    private static function organizationDescription($seoSettings, $lang) {
+        $raw = isset($seoSettings["org_description_$lang"]) ? (string)$seoSettings["org_description_$lang"] : '';
+        return trim(JsonLdBase::cleanDescription($raw, 300));
+    }
+
     /** sameAs profile URLs from the SEO settings (social fields + comma-separated org_sameas_extra), http(s) only, de-duplicated. */
     private static function sameAsFromSettings($seoSettings) {
         $sameAs = array();
@@ -54,8 +60,7 @@ class OrganizationBuilder {
             if (!empty($seoSettings[$social])) $sameAs[] = trim($seoSettings[$social]);
         }
         if (!empty($seoSettings['org_sameas_extra'])) {
-            // Admin field is one URL per line; commas and whitespace also accepted.
-            $sameAs = array_merge($sameAs, array_map('trim', preg_split('/[\s,]+/', $seoSettings['org_sameas_extra'], -1, PREG_SPLIT_NO_EMPTY)));
+            $sameAs = array_merge($sameAs, array_map('trim', explode(',', $seoSettings['org_sameas_extra'])));
         }
         $sameAs = array_filter($sameAs, function ($u) { return preg_match('~^https?://~i', $u); });
         return array_values(array_unique($sameAs));
@@ -170,7 +175,8 @@ class OrganizationBuilder {
             $orgSchema = json_decode($seoSettings['organization_schema_raw'], true);
             if (is_array($orgSchema)) {
                 $orgSchema = JsonLdBase::sanitizeUrlValues($orgSchema, $baseUrl);
-                $orgSchema['description'] = JsonLdBase::cleanText(JsonLdBase::unifiedOrganizationDescriptionRu());
+                $desc = self::organizationDescription($seoSettings, $lang);
+                if ($desc !== '') $orgSchema['description'] = $desc;
                 $orgSchema['@id'] = $baseUrl . '#organization';
                 $orgSchema['url'] = $baseUrl;
 
@@ -234,7 +240,8 @@ class OrganizationBuilder {
             )
         );
 
-        $schema['description'] = JsonLdBase::cleanText(JsonLdBase::unifiedOrganizationDescriptionRu());
+        $desc = self::organizationDescription($seoSettings, $lang);
+        if ($desc !== '') $schema['description'] = $desc;
 
         if (!empty($seoSettings['phone'])) {
             $schema['telephone'] = $seoSettings['phone'];
@@ -248,12 +255,6 @@ class OrganizationBuilder {
             );
             if (!empty($seoSettings['city'])) {
                 $schema['address']['addressLocality'] = $seoSettings['city'];
-            }
-            if (!empty($seoSettings['region'])) {
-                $schema['address']['addressRegion'] = $seoSettings['region'];
-            }
-            if (!empty($seoSettings['postal_code'])) {
-                $schema['address']['postalCode'] = $seoSettings['postal_code'];
             }
         }
 

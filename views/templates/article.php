@@ -2,10 +2,21 @@
 // path: ./views/templates/article.php
 
 $lang = $lang ?? getCurrentLanguage();
-$metaTitle = $article["meta_title_$lang"] ?? $article["title_$lang"];
-$metaDescription = $article["meta_description_$lang"] ?? $article["excerpt_$lang"] ?? '';
-$ogTitle = $article["og_title_$lang"] ?? $metaTitle;
-$ogDescription = $article["og_description_$lang"] ?? $metaDescription;
+// ?: (not ??) so empty strings fall back, same as header.php
+$metaTitle = trim((string)($article["meta_title_$lang"] ?? '')) ?: trim((string)($article["title_$lang"] ?? ''));
+$metaDescription = trim((string)($article["meta_description_$lang"] ?? '')) ?: trim((string)($article["excerpt_$lang"] ?? ''));
+$ogTitle = trim((string)($article["og_title_$lang"] ?? '')) ?: $metaTitle;
+$ogDescription = trim((string)($article["og_description_$lang"] ?? '')) ?: $metaDescription;
+
+// Languages that actually have this article's content (same rule as pages and sitemap).
+$articleLangs = [];
+foreach (['ru', 'uz'] as $al) {
+    if (trim((string)($article["title_$al"] ?? '')) !== '' || trim((string)($article["content_$al"] ?? '')) !== '') {
+        $articleLangs[] = $al;
+    }
+}
+$currentLangHasContent = in_array($lang, $articleLangs, true);
+$articleXDefault = in_array('ru', $articleLangs, true) ? 'ru' : ($articleLangs[0] ?? 'ru');
 $baseUrl = siteBaseUrl();
 $canonicalUrl = canonicalUrlForArticle($article['id'], $lang);
 $ogImage = absoluteUrl(
@@ -28,12 +39,19 @@ $brandAuthor = $authorName ?? ($seo["org_name_$lang"] ?? $seo["site_name_$lang"]
     <meta name="description" content="<?= e($metaDescription) ?>">
     <meta name="author" content="<?= e($brandAuthor) ?>">
     
+    <?php if ($currentLangHasContent): ?>
     <meta name="robots" content="index, follow">
-    
+    <?php else: ?>
+    <meta name="robots" content="noindex, follow">
+    <?php endif; ?>
+
     <link rel="canonical" href="<?= $canonicalUrl ?>">
-    <link rel="alternate" hreflang="ru" href="<?= canonicalUrlForArticle($article['id'], 'ru') ?>">
-    <link rel="alternate" hreflang="uz" href="<?= canonicalUrlForArticle($article['id'], 'uz') ?>">
-    <link rel="alternate" hreflang="x-default" href="<?= canonicalUrlForArticle($article['id'], 'ru') ?>">
+    <?php foreach ($articleLangs as $al): ?>
+    <link rel="alternate" hreflang="<?= $al ?>" href="<?= canonicalUrlForArticle($article['id'], $al) ?>">
+    <?php endforeach; ?>
+    <?php if (!empty($articleLangs)): ?>
+    <link rel="alternate" hreflang="x-default" href="<?= canonicalUrlForArticle($article['id'], $articleXDefault) ?>">
+    <?php endif; ?>
     
     <!-- OpenGraph / Facebook -->
     <meta property="og:type" content="article">
@@ -71,8 +89,9 @@ $brandAuthor = $authorName ?? ($seo["org_name_$lang"] ?? $seo["site_name_$lang"]
     
     <!-- Article-specific JSON-LD Schema -->
     <?php
-    if (!empty($article["jsonld_$lang"])):
-        $rawJsonLd = trim((string)$article["jsonld_$lang"]);
+    // $articleJsonLd is the graph generated at render time by ArticleController (the stored jsonld_* column is not used).
+    if (!empty($articleJsonLd)):
+        $rawJsonLd = trim((string)$articleJsonLd);
         $decoded = json_decode($rawJsonLd, true);
         if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
             $rawJsonLd = json_encode($decoded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_PRETTY_PRINT);

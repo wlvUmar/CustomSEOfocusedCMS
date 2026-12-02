@@ -93,9 +93,19 @@ class SitemapRenderer {
             $uzLoc = $baseUrl . '/articles/' . $id . '/uz';
             $alternates = ['ru' => $ruLoc, 'uz' => $uzLoc];
 
-            // Article templates emit ru+uz unconditionally, x-default = ru (see views/templates/article.php).
-            $out .= $this->urlBlock($ruLoc, $lastmodTs, $changefreq, $priority, $alternates, $ruLoc);
-            $out .= $this->urlBlock($uzLoc, $lastmodTs, $changefreq, $priority, $alternates, $ruLoc);
+            // Only languages with content, same rule as pages and views/templates/article.php.
+            $langs = $this->languagesWithContent($article);
+            if (!$langs) {
+                continue;
+            }
+            $langAlternates = [];
+            foreach ($langs as $l) {
+                $langAlternates[$l] = $alternates[$l];
+            }
+            $xDefault = in_array('ru', $langs, true) ? $ruLoc : $langAlternates[$langs[0]];
+            foreach ($langs as $l) {
+                $out .= $this->urlBlock($langAlternates[$l], $lastmodTs, $changefreq, $priority, $langAlternates, $xDefault);
+            }
         }
 
         $out .= '</urlset>';

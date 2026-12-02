@@ -74,11 +74,12 @@ class ArticleController extends Controller {
 
         // Always generate article JSON-LD at render time to keep schema consistent and avoid localhost leakage
         // from stored JSON-LD blobs in the database.
-        $authorName = 'Umar Tolibov';
+        // Author comes from the article row (admin-managed). Empty -> schema falls back to the Organization.
+        $authorName = trim((string)($article['author'] ?? ''));
         $authorUrl = $this->resolveAuthorProfileUrl($currentLang);
-        $authorSameAs = ['https://t.me/n0_odle'];
+        $authorSameAs = [];
 
-        $article["jsonld_$currentLang"] = ArticleJsonLdGenerator::generateArticleGraph(
+        $articleJsonLd = ArticleJsonLdGenerator::generateArticleGraph(
             $article,
             $currentLang,
             $seoSettings,
@@ -112,9 +113,10 @@ class ArticleController extends Controller {
             'internalLinks' => $internalLinks,
             'relatedPage' => $relatedPage,
             'sitewideSchema' => $sitewideSchema,
+            'articleJsonLd' => $articleJsonLd,
             'datePublished' => $datePublished, // Pass exact same string
             'dateModified' => $dateModified,   // Pass exact same string
-            'authorName' => $authorName,
+            'authorName' => $authorName !== '' ? $authorName : null, // null -> template falls back to the brand name
             'authorUrl' => $authorUrl,
             'msg' => []
         ];
