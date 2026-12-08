@@ -66,6 +66,7 @@ $isAdmin = isset($_SESSION['user_id']) && !isBot();
 <!DOCTYPE html>
 <html lang="<?= $lang ?>">
 <head>
+    <?php $metaPixelPart = 'head'; include BASE_PATH . '/views/partials/meta-pixel.php'; ?>
     <?php if (defined('GTM_ID')): ?>
     <!-- Google Tag Manager (lazy-loaded on idle/first interaction to keep the
          main thread free during load; improves INP on mobile) -->
@@ -314,6 +315,7 @@ $pageLangClass = 'lang-' . ($lang ?? 'ru');
 $bodyClasses = trim($pageSlugClass . ' ' . $pageLangClass . ' ' . PageTheme::bodyClass($pageTheme ?? PageTheme::BASE) . ($isAdmin ? ' admin-mode' : ''));
 ?>
 <body class="<?= e($bodyClasses) ?>">
+    <?php $metaPixelPart = 'noscript'; include BASE_PATH . '/views/partials/meta-pixel.php'; ?>
     <?php if (defined('GTM_ID')): ?>
     <!-- Google Tag Manager (noscript) -->
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=<?= GTM_ID ?>"

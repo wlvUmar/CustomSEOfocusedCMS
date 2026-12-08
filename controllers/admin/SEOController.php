@@ -83,6 +83,9 @@ class SEOController extends Controller {
             'organization_schema_raw' => trim($_POST['organization_schema_raw'] ?? '')
         ];
         
+        // Meta Pixel ID: numeric only (max 20 digits)
+        $data['meta_pixel_id'] = substr(preg_replace('/\D/', '', (string)($_POST['meta_pixel_id'] ?? '')), 0, 20);
+
         // Generate JSON-LD schemas
         $data['organization_schema'] = $this->generateOrganizationSchema($data);
         $data['website_schema'] = $this->generateWebsiteSchema($data);

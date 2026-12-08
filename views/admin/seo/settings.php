@@ -216,6 +216,16 @@ Sa 10:00-15:00"><?= e($settings['opening_hours'] ?? '') ?></textarea>
                 <input type="text" name="price_range" value="<?= e($settings['price_range'] ?? '') ?>" placeholder="$$">
             </div>
             
+            <h4>Meta (Facebook) Pixel</h4>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Meta Pixel ID</label>
+                    <input type="text" name="meta_pixel_id" inputmode="numeric" maxlength="20"
+                           value="<?= e($settings['meta_pixel_id'] ?? '') ?>" placeholder="e.g. 1234567890123456">
+                    <small>From Meta Events Manager → Data sources → your Pixel. Leave empty to turn tracking off.</small>
+                </div>
+            </div>
+
             <h4>Social Media Links</h4>
             <div class="form-row">
                 <div class="form-group">

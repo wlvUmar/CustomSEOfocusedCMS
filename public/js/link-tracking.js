@@ -187,6 +187,9 @@
         }
         
         postTracking('/track-click', params);
+
+        // Meta Pixel: site click counted as custom event (no-op if pixel not installed)
+        if (typeof window.fbq === 'function') { window.fbq('trackCustom', 'SiteClick'); }
     }
 
     function trackPhoneCall(href) {
@@ -210,6 +213,9 @@
         }
         
         postTracking('/track-phone-call', params);
+
+        // Meta Pixel: phone click = Contact conversion (no-op if pixel not installed)
+        if (typeof window.fbq === 'function') { window.fbq('track', 'Contact'); }
     }
 
     // Per-CTA tracking (additive): anchors carry data-cta="<id>"; the id whitelist lives in

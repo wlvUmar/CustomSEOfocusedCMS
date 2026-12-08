@@ -35,7 +35,8 @@ class SEO {
                 service_type = ?, area_served = ?,
                 org_latitude = ?, org_longitude = ?,
                 organization_schema = ?, website_schema = ?,
-                org_schema_custom = ?, organization_schema_raw = ?
+                org_schema_custom = ?, organization_schema_raw = ?,
+                meta_pixel_id = ?
                 WHERE id = 1";
         
         $result = $this->db->query($sql, [
@@ -77,7 +78,8 @@ class SEO {
             $data['organization_schema'] ?? '',
             $data['website_schema'] ?? '',
             (int)($data['org_schema_custom'] ?? 0),
-            $data['organization_schema_raw'] ?? ''
+            $data['organization_schema_raw'] ?? '',
+            $data['meta_pixel_id'] ?? ''
         ]);
         AuditLog::logUpdate('seo_settings', 1, 'site settings', $before, $this->getSettings());
         return $result;
